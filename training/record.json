@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "weights": {
+    "ema_12000.pt": {
+      "source": "Clairo 7e4289422ac06a5cec29aacdbcbe961fd4ef77ac",
+      "sha256": "4e66cc02ae324d89e1f29952e035c1392f4eec65d554f69f38d93a9e48acf1a6"
+    },
+    "ema_opener_12000.pt": {
+      "source": "Clairo 7e4289422ac06a5cec29aacdbcbe961fd4ef77ac",
+      "sha256": "87b4ed6c0669562094f148cdb0eb197851a2ec5d11fa27c791cb53b490041699"
+    },
+    "immunity_race.pt": {
+      "dataset": "race",
+      "training_seed": 28045017,
+      "fit_rows": 805504,
+      "checkpoint_selection_rows": 101351,
+      "epochs": 10,
+      "selected_epoch": 10,
+      "parameters": 64749,
+      "sha256": "d9834361b563b4b211f744316044122654f414c723aca3ae38840e1b298814c9",
+      "checkpoint_sha256": "60e395b3cf59462e2bfaf460909a7268bfe1d0de280cf4ba80b46c3fe1d3eb9d",
+      "test_metrics": {
+        "brier": 0.13457824289798737,
+        "vp_mse": 0.3029445707798004,
+        "award_accuracy": 0.8745647072792053,
+        "clairo_brier": 0.13495981693267822
+      }
+    },
+    "immunity_hand.pt": {
+      "dataset": "race",
+      "training_seed": 8952947,
+      "fit_rows": 638236,
+      "checkpoint_selection_rows": 80249,
+      "epochs": 18,
+      "selected_epoch": 12,
+      "parameters": 1364,
+      "sha256": "1b8185a21eb02745b29806f31df55b88af2e6c3290ad3570c703be721e629e72",
+      "checkpoint_sha256": "881b275ee5e0fa8e5ee076bbce61b6114f76cee2abaa6760d7d2d1ba2c3ac79b",
+      "test_metrics": {
+        "held_loss": 0.354460746049881,
+        "public_brier": 0.13465972244739532,
+        "brier": 0.1333846151828766
+      }
+    },
+    "immunity_forecast.pt": {
+      "dataset": "forecast",
+      "training_seed": 1349585,
+      "fit_rows": 784065,
+      "checkpoint_selection_rows": 99171,
+      "epochs": 14,
+      "selected_epoch": 5,
+      "parameters": 82366,
+      "sha256": "e61c41d148bfb26a6d613577fceceae009638511769efab7f458d777894db08a",
+      "checkpoint_sha256": "989b0b869f1d3f816a570240e4ee821e87291d5866628d49503d37697169f526",
+      "test_metrics": {
+        "brier": 0.12468933314085007,
+        "points_rmse": 0.7745704054832458,
+        "quicker_accuracy": 0.7158705592155457,
+        "unequal": 62014,
+        "end_accuracy": 0.9110034704208374,
+        "predict_no_end": 0.8185057640075684
+      }
+    }
+  },
+  "generator": {
+    "environments": 1024,
+    "steps": 512,
+    "stride": 3,
+    "seed_rule": "stream = seed + shard index. Board ID = stream * 1000000000 + i for each set bit i of the hexadecimal mask (least significant bit is offset 0).",
+    "split_rule": "Shard 0 is test. Shards 1 through 8 are train. Shard 9 is validation. Race and Hand share the race dataset. Hand fits only on training rows with opponent development cards.",
+    "threads": 10
+  },
+  "datasets": {
+    "race": {
+      "seed": 714001,
+      "splits": {
+        "train": {
+          "boards": 10452,
+          "rows": 805504
+        },
+        "validation": {
+          "boards": 1318,
+          "rows": 101351
+        },
+        "test": {
+          "boards": 1316,
+          "rows": 100797
+        }
+      },
+      "shards": [
+        {
+          "stream": 714001,
+          "temperature": 0.0,
+          "boards": 1316,
+          "rows": 100797,
+          "mask": "202000000040102a10810004dc291a2b30acc83606283b11ba37aac7b7273b1f8de2f3b1f15a4def3f85cd0fd8ffd4fefa1bae9f3b7cff7054f9f6bfed6f7fde5dbdced915f5ffffb7bbfed3bd7ffdfaeeddfbbf7dddbbf3fbd3df29baffffbfff4f7dffffd3bffffc3e9df8bafb7fff7fbffbbfff7fa7bfdfecf775fbfb5afff9b4ffeffbfedffffbf7f23f7bfbb3f7f7ebb7fffeff7ff57eff6bbffedd56bf7ffb7f5fdd7fc7bdfffffbfbabf7d6efddfffdf9ddf623ffb7ff7bdf7dffe74efebaf7ffeed3ef4e5ffb27b7aeb8bfeb4ffbffb1fdf9fbee77f9f5efda6bcffbb9f7ddeffbf577f",
+          "arrays_sha256": "728fe1b5ec45caea396847484c12321c0135fd823e79ff989a65b89df08785d7"
+        },
+        {
+          "stream": 714002,
+          "temperature": 0.48,
+          "boards": 1302,
+          "rows": 100200,
+          "mask": "2004006000b000020852101900308000007a5f0762e1427b56c5b5fb1c2eb2fcbdafdab717f7cf69deff4f3bdffbc4a6ff6debf9a3f6f9bf7daf258f7aeffdfdb64e36c6d1e5fe4403bfbf5f968b7d7b7935feee5f26edfefcffffe77f63fffda7debf7ffb7cb7e47fdfffb4ebfd74d7ffdb7b7dbffeffffdfefbefbd8ed6fff9fefbff5b7fb7dfffffbddff6f7f7fffffefedeafdc7ffedfbfe6f35f3fe3ff75fffffffccfed7fffddef9fdbe389fd6ddbefd77f93dffdfecdfeedfd7b9deff5dfdfff77ddfeddb67effddbcf99dfff6bed777aeffbfefb89f5fdbadcf3ffbfddffef7df4ffd",
+          "arrays_sha256": "c85ddb0822ef43171cf46b65700cabfa099eb01864ba8e63319d4e528fbd4077"
+        },
+        {
+          "stream": 714003,
+          "temperature": 0.48,
+          "boards": 1316,
+          "rows": 101933,
+          "mask": "20088c040e044840290a00831c447a6609c29b11684569b2706b58ade5a7987cf2bdf5febe4f7b37b92dbb6e2f8aa7ce8b77b79faffeefed7dd77ff7feb73d753afc47bb58fffd3a74b389a75bdafefe3e9be77f7f93ee7ffdf9a3efeff7ebf797fafffa7fff75eff9feffeafad7efbfdff6dfffdafffefafdffd9dfbebfeffa675dfdfdffffdd3ffffffdbdcfbfffb7deffddff7fb5f7fd77fb7feffeacdf2bfff7ee7ffdfc77eeeefffd7aff5ef7fbefffd7d7fb8eef3bdfde677eefebffdfffdebbe7ed7fdbffbfff3a3fdbb66a6fdfff97ebeffdf6fff75f7efee7fff6ffffa9f6f",
+          "arrays_sha256": "b2784e9a702ec506c6d478b88cbe9d4f7d7b48fc932e6ae5dd207a78d75a8ab9"
+        },
+        {
+          "stream": 714004,
+          "temperature": 0.0,
+          "boards": 1324,
+          "rows": 101444,
+          "mask": "200800404001358640231903504f6542cb3460ce5be6b9c5c2d687384cffa2dccbebcbcef7ac3adfe6df65f57bf7c1bef9defc8b78fffffefb36e7bb7ddd29e58e36b53f4f1fd7ff0a6dc6effff1b474fdbffb7d7fb77fffafcd47f7deef4fefdffdaeffcf7d7f964f9ffffbfbceff5ff3fbffff5f4e7f6bf5fffdfe5ffef9ffdfefffdf6dff7ffe9fffdeffb47edb1a36fffbbf9cffdb5ef7bbdfff9ff5fbfffe37bbefbeeaf5f7fafefaff876bd9f7ff667b7f7ceffefffbdbbbfb7fefaff7dfaf7fff55fdfcfe57ffef77bfadaffeffef7ebfffeddedfff07fbb5ef6d6fff7fafffffdb",
+          "arrays_sha256": "1a489b158314f0c22f0f89a47e756839711217e7f00250a6bcbf91016b7b3214"
+        },
+        {
+          "stream": 714005,
+          "temperature": 0.48,
+          "boards": 1283,
+          "rows": 98782,
+          "mask": "10004500281080830361238854442869ffab89e5a5ecd878353a373d6ebfff4135f303d570f67ff8effb9db0694fb6bfcdfaeffbddfecfea7ffdbbe4c3bbf97fbfbff74fda55fdded2ccbffe6f77b7febde7effdfc9fff7fbf7bfd7efb538df7dffa3ea76bbbf7b7fffcf7ff5bffbffd57ffeba3efeecffded7fbff70ff6f59ffebd4ddfffbfdefdae6f5ffd3bbdaffe5bbff7d7ff9bfe7ccfbd49edfdff6bf6d337f5bbf7bffadeec7ffdff7bed6fcdff69ffa7dfbffefff95fc6f7f7fffbfcfffacfebdadffdbfa7ffdb7bfcf7aadfedbe47a37ffb9edef3f7bffd79effdfb",
+          "arrays_sha256": "d0fe076a988ea8abb97baec9ad779c1984270a4b8e602e862a5f45a7aef42d38"
+        },
+        {
+          "stream": 714006,
+          "temperature": 0.48,
+          "boards": 1306,
+          "rows": 101100,
+          "mask": "20000000000000000000210000800084840206008a66b7ad584944d094249b37c735f211ea47d5fdaad19f68e7628b7b3dff7e2fceb63c7f2fffddf6befa62bb6fccead71f95b753f3ed3fffbe2bc52faaf7d7c0feff5cff5d9fff57f53ffdbd77fb39adbf71eee7d64ef9febf7be1cbefff7bfff77b3bfff79ecad3eecfcfd3affd0ebff7d7cebb37f7deff3776fefefbdf7feff5f7e6bf6effd5e7dbefefdbeffafbf75dfefdbfddf737dd71fffbdefe36ffbffdf7ffddddfddd3fddfdeff7f7f2ef7fdedffeff7fbfd6effdea5feff7ff5fffff7dbbffffff6fef9dfdbfcbe7fafb6afd75dfefd7afbe67f7dfff5",
+          "arrays_sha256": "2e75cc5bcdfc68cb00b938e797725a5af13938415dc79fe81999fbcb4804bf89"
+        },
+        {
+          "stream": 714007,
+          "temperature": 0.0,
+          "boards": 1308,
+          "rows": 101168,
+          "mask": "a022080058850c25640f340a8b60c4475c7832a2b171f1952ce2c4ddf69f30106b8d283abfffe5fe6e57739f9ffff4bfe61fdfde67ddfb5bd93f77efef7dfbed01efeeb9eefbdfc7ffeef7efab97ee73ffbefdfbbf9fbffdfdcc79f5baffdfbefaf3befcfd2ffb71fbe77aeffffffadf2f7ebf56de4f578fbfebe6ff5d7ff5fabfb78fffe29f95bdf76df7e7fff67fcbf7fffffff7fe7eff7ef6f7fffbef7dffffcdeff37bfff7fff7ff7f6fffffcfef6a78dfffeafe7ed7ebfffd7ff7fffefaf5fdff7cb38ffbdfd7bf3bffd7ff9bc7a79fff3ffcef7eb75e9ff68fafb7e7f77f",
+          "arrays_sha256": "cc4a894c0f829517cef192879cc6bb20f1021e306285c541818684bd4d2f39f4"
+        },
+        {
+          "stream": 714008,
+          "temperature": 0.48,
+          "boards": 1315,
+          "rows": 101221,
+          "mask": "805024a1202059a50248541854cc39b3eedf8670a7984e8be7751ab7f36e7ff0be67ff69bfffeffbff764f73ff1a7ef9f377a50bffefb7f3beffe34ef37e377ace7728d6fb69f55fbf7f86f6f4fdbcbcfaebefd7bffe8ebd5edf3bffffffdfbf76a7fa46fdffc96f7593fffffdfff877e3ffbffbf73b3fc7fbcffeeb19c7dbf9efffefff2dcc977ffffffaf756f337effff379fedbffd7fff7f6fe7fdbdf7ffabd2effd7d1af7febfdffeffdcfffffdf7faf7b77fff3feffcfdf7bf75ef77cc5ffefeff56e7fecbffb5f9df7ef5d7dc1f7ff77fffffbfffebecdb9dfbfff7efb1e",
+          "arrays_sha256": "ab59d4ebbe4db4ae89e6aea2a0c5bdd02c1d665fa278346e78ab54b83c6eaf7a"
+        },
+        {
+          "stream": 714009,
+          "temperature": 0.48,
+          "boards": 1298,
+          "rows": 99656,
+          "mask": "4000020000002181002020c20046d4454a09c40f29c099a819f852cefbcc3d5158386ccec4fe6bf38fc41fddfe13d86c5cdf4c5d7977f27f2fb334e10ffafffff6dd93c1bbd5ff7bff6ff2dfbf3bfec5b7cfe7ff4bf246eef5dffeef6f76f7b6d9b77fbdffdeebfffcf97f57b7efbffb6ffffffee7ebc9cbffddffc8baf7ffefccb2d73ff7ffffdcf7f5f6ed377f3f97befff0aa7ffafbfeffffffdd3ffdbfdfdf9cfbffffdc7ddfbf79f73fdf9ff7b6cf7a6cfefffff2ffb7ffbefe84e7bddfff1e3ffefffff7baffffc9cdbbffffb757ea97ebffbbff0fb5ffedefdfffffe3ffeff9efdf5ffee7f",
+          "arrays_sha256": "f72ee90ce08b2e83a374c28385b9561e7999b69654ceee950ecc4849035ede37"
+        },
+        {
+          "stream": 714010,
+          "temperature": 0.0,
+          "boards": 1318,
+          "rows": 101351,
+          "mask": "10406426026114037a05afc065088c9573eae78fe5a9f7875accfeced6ef47c7b72d9ac79f71ad6665fb05f2f5eefdbd46ffc5f76dbffdb2f2f6777757ad74bf9f1de73b7ea62fd0dfbbfff67ffff7b77fbfbe5ffff7dbc9f7cddec7eadefdb5f7e17bdffff7b27ffffbf5fedf8bfffffbf6feffeefb5fb7c7efbfffff3fdcfcedbcffdc7dffffdafffffbf5bb24cdfdbffafc7fde7ffefd7f7ffffaffefff9d8bf9fffb7da77fcfc61f7f7ffff7b5cfb6df7979fb5bffce0fafdb75dffe77ffefff9fffab6befdfdbf5fbdefcc7ffffeefbfffcffdbfbcffeef7dbc7dfa34f7fcfd",
+          "arrays_sha256": "b347a0fa1ec50097def5860323743a5e6fef3affb4c122b262d3a48c0e96b0c9"
+        }
+      ]
+    },
+    "forecast": {
+      "seed": 829801,
+      "splits": {
+        "train": {
+          "boards": 10565,
+          "rows": 784065
+        },
+        "validation": {
+          "boards": 1329,
+          "rows": 99171
+        },
+        "test": {
+          "boards": 1297,
+          "rows": 96824
+        }
+      },
+      "shards": [
+        {
+          "stream": 829801,
+          "temperature": 0.0,
+          "boards": 1297,
+          "rows": 96824,
+          "mask": "200000200280000400050a0040fa48931d2d392e3ff7988eed39fd7561aaafb2ce5c3e4416b931fe1df4d17f5fe5f3be89e9d7ef1efbddff7f7bfeffb7cb157dfef5eb54e9ffff4d5e6f7ded8edf2af0fe727f5dfffff4dbfbfccb5ffb7ffff9f69fdefdf9cecbb5bfbfef1ffefeeddf7fab7bfadbbbfbee3fbf2fbdfffb5c3bfcbffbfb95fbfff2ddfd7ffdfeddedce7fb3cf7f6befee3fff77bfe1beff6fff7b77b9fd89f3fbffffdbffb7efef7d8b7fff2bcfcf39effbffc6f3effb7bfefefffd1fdbfbe7d6ff7df19bbcafbefff3df7df7bfbfff7feb7febfd39ddbfff7bfdf7ffffd",
+          "arrays_sha256": "806968ae32cd446db525aac394b7a3deefc7e116dd85c2ec2d995eae0850ec14"
+        },
+        {
+          "stream": 829802,
+          "temperature": 0.32,
+          "boards": 1327,
+          "rows": 98758,
+          "mask": "4000000200000000801805c2000802840802d5526b4fb68edd5d305bbbb15fcebbae77238f0fbe83efcddbfef91f31e748bbeb1f24e55eb5367eab9dff793569bfbfdbfdf71d776efd2ffff73fb79147cebff1fabf67fe7ff5c98ecc7bfe7fffedbfd7dd8dafefd73ff7ff7d6c5bffafdf9bbbdffff905ef54bf67ffa77ebff6fdffdfbffffe7bcfd79bffcdffeb7efefbfefefb5febfefebfcaffeffc5bfffdf9fbfffff7fb5f9befcfd3edfffef9ffca7bebdfffdfff766b9fdffb5ffffb7dff8f8d7ff2dfbec737dffbfdf77f5ffb7fffffdf72bff5dfe7fbffbffbffdf6efeef3eef77e7ffceffffe",
+          "arrays_sha256": "1c7f393a34f3f407af2e191bb5d442bea7e93d4853d474f0e61a094e17bf9e16"
+        },
+        {
+          "stream": 829803,
+          "temperature": 0.32,
+          "boards": 1339,
+          "rows": 98696,
+          "mask": "20002235472110005656e6d027a44273a75631e626ca261edee1257de4e93bb6f1f8c8ef75faaf9feadd0d3db307ffb6eeb4fe7dd3ffe7d617e57bdfe3fbfaffd78fe77bff977f4b5def75bf2fffddfdfb9fff7c7effbedf7cdb9fd755ff3dfffcdfd77ffbf2f3bf7bfffeffd9fdffcefcfafffa7fdcfdffdecfbffffbfddffbdfdee7f72efbf7fffb9b39ff3afff777ff7ebebd6eff72afbfeffe73fffaffdafefff7abdbffe9e7f779effff5ffbffff76fbdfe3ebf274f7e7b7fdbffff6fbfb1efffdfd91b57ebeffff9febdf9eb7fbefedffbfbf7cfcffb7fdc9ffdefbfffedbeaf4",
+          "arrays_sha256": "4897034320458de158921f7b133ab9dd97ebd38da4fdb6eb3b3b46c49f7f70e5"
+        },
+        {
+          "stream": 829804,
+          "temperature": 0.0,
+          "boards": 1338,
+          "rows": 99055,
+          "mask": "10000020000000002000400040c00104c0029050a712e565e608bd307a8cbc74861d64f3fbc6ffe9d9befb3c9be5573b71d51d63ce77ff57d66be56c2afbdaff342fa73bfd774e3fc0fa55efba7edceceb7bdbd2afbfeeff17de7f6fddfa7ffb2ffebffe1f9e3dfe7f77effdff5debd7f7bfaecfff76e5ffdfbdffbfbfedfbf6d7ffffffd3ffff76f1d57ffffff5fbc7f7ffb7ddb9fdbffdf7f97fbe7ff7f7fccfffb7b775ffdfffd7def37f1ff7adf7fb3f5fbf7b75f77eb77e37dfddffd9f78ff7fffeffaffdeffdfbffd7ffefff7ef9db3ef5fe1febbfffffff7bef3fdffffb677bebdeeafffaffbfefddf39bf",
+          "arrays_sha256": "3e621edd814f67619b8c79a46aee47abfcc73f9cb36c37182f861b75adf0b96e"
+        },
+        {
+          "stream": 829805,
+          "temperature": 0.32,
+          "boards": 1297,
+          "rows": 96120,
+          "mask": "20100006841a868496b1cc9096ec0438ada253b1094d9557c6e5ae9b76c140dc18bf78be69ec03fe67b591d1b7518fdefbd7cdf70ff82fe25ef5cf1515fd76ee93520f6bffe739c3b2dbffffffbcf37509bffffafef7fffde7e9ffe2cbeeef32ffa96bfeefff48fffffd7fd7eb76ffefffddfffb3bfbb67adeeef77fffe7fafe94fff7fdb77dd77fbf7fdfdbbfbffffe7ffd9fdfef7f3e7fffef7fef6fdfbdffefff77ef75f13bfd7675f3fbfebb7dffffedffeff37ebfbbf3b7defe7dddfefcdfbb3bdfffdfffb319f5fd6dff53b99df53feff7fbffef7fe385eea67bffffddf3c7fdf6d",
+          "arrays_sha256": "abae8515aac620df3eedb3e25a69a209aad514994b0013013877a7048f94d265"
+        },
+        {
+          "stream": 829806,
+          "temperature": 0.32,
+          "boards": 1287,
+          "rows": 96116,
+          "mask": "828451c340a618d865500924834b82c456ed0287d2104e9cc8f12dad567fe9c2ecf7ffdaf557bd9fea73fe97d9cc37fd7f7cf7f7e1da8ffdd8af7edbfac7edf4ffadb574ffdb7feff7fd9ffdfdfd9fd7f0db6c2cf5f6dfff3dfd9ff3579edff8ffb7cdfbfffffbbbaf3ef3effff1ddccefdded7bfedfafbff7f53e9dcffeff9f7ffdddfdfde77bfa63bebe5bff7f6f9fdefbffedfdff77fffdfdfe89fb7fbbeffbdfaffdbb7ff3ff7fe8fb9e7dbfff2f7fff2655fc93fcffdffffde67f757ebbdfffdf98e7eb77fad8b3fd57f9fbbfbffd7cd7f7d7efbdebffdfdbf7bf7ff",
+          "arrays_sha256": "3ef85c0cc2f26662ed7d4f03ed55296ad3db6d7fef8f4a33a921112b495d977c"
+        },
+        {
+          "stream": 829807,
+          "temperature": 0.0,
+          "boards": 1313,
+          "rows": 97356,
+          "mask": "4100100400a683812192d22848302e9487427e68ce9be0f86e656fb4989d979c7fd0fc3fb4189f3dbde7e59bbb5d96dedbddaf23fecfd73b97ec76fdfee4fbeddff2dfeefd73f6fde70ff5df5b1f6b777ee6bbf9e7ffeef89bfcdb3fffed2f779f5fbbbfdfebfef1dcfffbfefae7fa9f7fada5b75fbfedf59f7ffb3ed7e4a7ff1effffff9ffebfffbbb7ff77df6efffb5d6b5dee9fff9fbe4fbff75eddffbffacfebfbff773f5afff5ee7fb7fff3dfff7fede6fbeeefefbfffa73e7efb6bb376e51ddb6efcfdbfffffbb593fffdffffffff39e73effeffffb5ef1bfddfff76ff6eff76fdef",
+          "arrays_sha256": "972103990ce597af486190267913f0ffd222255b0068e38f5477a1d5e72b5385"
+        },
+        {
+          "stream": 829808,
+          "temperature": 0.32,
+          "boards": 1315,
+          "rows": 97379,
+          "mask": "400000000020400828a4c01e421e3ac8a082ac453987ca1086b3f932dbe191bafe1eb4bedffe5e6bc4e1bb02ed86fbcb73dc9a37defd555ace2fd6792d677eb6adcbf77e7aefa6bb7bfbdee59fd7ee5f75ce5bbe6ffd5f8fc3d7ffedb7e7ffb3fe9e3fa7fabfdf62fd3ffdbfa7e76ff9fce7efbfbe3b7fefdff27e6dffffff7d5f7fbffe7ffddd3f7fbff9e77fffbe7ffe5f57ef8edfb7fffb62dfff77db363ee7dfffffdafffd3f97f7ffe7fdf7efba7dd7bffcefbded7fdefbfd5667bbfdfbffffffdcdfbbffd3fe9cfffff6beffffb7dfdfbff7bf7dd77cfbdfdeffef667fddfffffbffbf97ff",
+          "arrays_sha256": "1fa1942f0104f37ffb182350d8266301ce0f8db42dbd2ef686964eae47a801a4"
+        },
+        {
+          "stream": 829809,
+          "temperature": 0.32,
+          "boards": 1349,
+          "rows": 100585,
+          "mask": "140446802a08081600746d01b90c61c41eeaea54ab5ffe01179ee578e6ebddf3f1dd625dda2e66f6dbffdebfdfdbfe9fdfbcfd27ddaa3f5b7dbe6a25b1e5dbfeffefdfebeda99856f47feeeffe27f7ffe95fffb7be9f7b524f977d7e45ffffdff7abfeeffff7e3dffed1fefebefff7efdfd3efffff5ffbd5ffffaefcbfdf7ffbfc7dadc7fffecffb63efdffffffffffbbeeffb7aff7f9cefffd717fdff7effff9dbfe7ffdfdef23ffffffff6f3dff7f71efff97fefeffff77de3bff7fdef8ffefdd1a3ffffeff7775ee739f7757bcffbb7ed3ef6e7be3d7f9fffbd7fbffefb6bcffff7df9a",
+          "arrays_sha256": "3339a18d7f1686fc115ff1055309bad1d9419fcd006b96aa7df126d8813150fd"
+        },
+        {
+          "stream": 829810,
+          "temperature": 0.0,
+          "boards": 1329,
+          "rows": 99171,
+          "mask": "20000004001004400580280000283901bc1a152eea35bbfedf909a5c2329fdb2d363c5cb2b9f8a6f581b7f4ebb1aff977badfb54aff179f9e78b3f9df6af7cfecdf6e4490e585ecff9bfff7ceff7df5bf76ffb5f2fcbf99edf7fc777fd5efd77bf3fffefbf5dfbfffb9fdcfeff5ddeabfbfffd3fffafeffbbff5fbd7ffffbff7fed79dfeffffdfffdbd7fffbc6d767fef5bdbfeff6efffdf7fbf3fbfdedef77fff8fbffefffd6cfb7fdfb797ee9fffbecadf7ff427ffeeeef3fefeffec97ffbf94dc9fbcff6fa7ffcedf7dd3d79feff7fbfdffbf79bbffef37fb75fedfeffedfffefd7edf6f7effdf",
+          "arrays_sha256": "acac29d222303791c738ae9b3b47b5dd21cae20a9a62f477189d06751c0a6b80"
+        }
+      ]
+    }
+  },
+  "schedule": [
+    {
+      "opponent": "clairo-full",
+      "first": 985317001,
+      "boards": 12,
+      "file": "clairo-full.jsonl",
+      "dataset": "initial",
+      "seats": [
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01"
+      ]
+    },
+    {
+      "opponent": "clairo-full",
+      "first": 996149501,
+      "boards": 12,
+      "file": "clairo-full.jsonl",
+      "dataset": "validation",
+      "seats": [
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01"
+      ]
+    },
+    {
+      "opponent": "clairo-full",
+      "first": 1041388101,
+      "boards": 100,
+      "file": "clairo-partial.jsonl",
+      "dataset": "partial",
+      "seats": [
+        "01",
+        "01",
+        "01",
+        "1",
+        "0",
+        "01",
+        "0",
+        "1",
+        "0",
+        "1",
+        "01",
+        "1"
+      ]
+    },
+    {
+      "opponent": "qatan-full-v53",
+      "first": 1623554201,
+      "boards": 10,
+      "file": "qatan-full.jsonl",
+      "dataset": "qatan-full",
+      "seats": [
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01",
+        "01"
+      ]
+    },
+    {
+      "opponent": "qatan-full-v53",
+      "first": 1623554211,
+      "boards": 15
+    },
+    {
+      "opponent": "qatan-full-v53",
+      "first": 1623554226,
+      "boards": 30
+    },
+    {
+      "opponent": "qatan-full-v53",
+      "first": 1623554256,
+      "boards": 30
+    },
+    {
+      "opponent": "qatan-full-v53",
+      "first": 1623554286,
+      "boards": 15
+    }
+  ],
+  "archives": {
+    "clairo-full.jsonl": {
+      "games": 48,
+      "sha256_lf": "50f5d4c6b6243943458814da29261dbb70e60fa9ebc8c2bb8fde597e53de577c"
+    },
+    "clairo-partial.jsonl": {
+      "games": 17,
+      "sha256_lf": "ab0f54da415a6ba7bd28419cb8fe5717c6d1ce0102231e13be80725d7fb534cd"
+    },
+    "qatan-full.jsonl": {
+      "games": 20,
+      "sha256_lf": "b82b39027294ed23204ebbeda5f8dc791e24ce35c6977d142a5be6570babdfec"
+    }
+  },
+  "board_ids_sha256": "588c8cbab7ef3ee653a0c0bfc9065c0fe0df665bc56f84175ef6c8451a82e847",
+  "seeded_layout_sha256": "25730e0ffe14f3abd352df95943973629a0cd316879ca824b62f913dc94be7fc"
+}

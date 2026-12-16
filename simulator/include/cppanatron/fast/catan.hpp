@@ -2,12 +2,19 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <__msvc_int128.hpp>
+#endif
 
 namespace catan {
 
 constexpr int NODES = 54, EDGES = 72, TILES = 19, ACTIONS = 249;
 using Nodes = uint64_t;           // one bit per node
+#if defined(_MSC_VER) && !defined(__clang__)
+using Edges = std::_Unsigned128;  // MSVC STL, VS 2022
+#else
 using Edges = unsigned __int128;  // one bit per edge
+#endif
 
 enum Phase : uint8_t {
     PLACE_SETTLEMENT, PLACE_ROAD, PRE_ROLL, ROLL, DISCARD, MOVE_ROBBER, STEAL, MAIN, DEV_DRAW, ROAD_BUILDING, GAME_OVER

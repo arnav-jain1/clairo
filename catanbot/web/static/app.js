@@ -247,7 +247,7 @@
       <div class="kpi-card">
         <span>Win rate</span>
         <b>${wr}</b>
-        <small>vs Clairo</small>
+        <small>All opponents</small>
       </div>
       <div class="kpi-card">
         <span>As Red</span>
@@ -271,7 +271,7 @@
     if (pendingBox) {
       if (pending && pending.leg1 && !playingPendingLeg2) {
         const l1 = pending.leg1;
-        const l1Text = l1.humanWon ? "You won Game 1" : "Clairo won Game 1";
+        const l1Text = l1.humanWon ? "You won Game 1" : `${opponentName(pending.search)} won Game 1`;
         pendingBox.innerHTML = `
           <div class="pending-match-banner">
             <div class="pending-match-copy">
@@ -301,7 +301,7 @@
       return `<div class="history-row">
         <span class="badge ${badgeClass}">${badgeText}</span>
         <div class="history-main">
-          <div class="history-title">You ${g.humanVp} – ${g.botVp} Clairo</div>
+          <div class="history-title">You ${g.humanVp} – ${g.botVp} ${escapeHtml(g.versionShort)}</div>
           <div class="history-sub">${detail}</div>
         </div>
         <div><span class="muted" style="font-size:11px">${when}</span></div>
@@ -344,11 +344,15 @@
 
   // ---------------------------------------------------------------- match lifecycle
 
+  function opponentName(search = state.snap?.config.search) {
+    return search === "immunity" ? "Immunity" : "Clairo";
+  }
+
   function showLoadingBoard(message = "Setting up match…") {
     $("#turnPillText").textContent = message;
     $("#promptPanel").innerHTML = `
       <div class="prompt-top">
-        <span class="prompt-kicker">Clairo · 1v1</span>
+        <span class="prompt-kicker">${opponentName(activePreset()?.search || "immunity")} · 1v1</span>
         <span class="prompt-sub">2-game paired board</span>
       </div>
       <div class="prompt-title">${escapeHtml(message)}</div>`;
@@ -459,7 +463,7 @@
       state.discardNeed = -1;
       state.discardSelected = {};
       applySnapshot(snap);
-      const seatCopy = snap.humanSeat === 1 ? "Clairo goes first as Red." : "You go first as Red.";
+      const seatCopy = snap.humanSeat === 1 ? `${opponentName()} goes first as Red.` : "You go first as Red.";
       toast(`Game 2 of 2 — same board, seats flipped. ${seatCopy}`);
     } catch (error) {
       toast(error.message, true);
@@ -1143,7 +1147,7 @@
     const legPrefix = match.paired ? `Game ${match.leg} of 2 · ` : "";
     const kicker = turn.over
       ? `${legPrefix}Final score`
-      : `${legPrefix}${turn.humanTurn ? "Your turn" : "Clairo's turn"}`;
+      : `${legPrefix}${turn.humanTurn ? "Your turn" : `${opponentName()}'s turn`}`;
     const sub = turn.over
       ? `${vp} / 15 VP`
       : `Turn ${turn.number} · ${human.color === "red" ? "Red (1st)" : "Blue (2nd)"}`;
@@ -1177,7 +1181,7 @@
         const pct = Math.max(0, Math.min(100, Math.round(prog * 100)));
         bar.classList.remove("hidden", "roll", "warn", "urgent");
         bar.classList.add("thinking");
-        $("#clockLabel").textContent = "Clairo";
+        $("#clockLabel").textContent = opponentName();
         $("#clockText").textContent = `${pct}%`;
         $("#clockFill").style.width = `${pct}%`;
       } else if (bar) {
@@ -1318,7 +1322,7 @@
         return parts.length ? parts.join(", ") : fallback;
       };
       panel.innerHTML = `
-        <div class="dock-note">Clairo: <b>${side(offers, "nothing")}</b> → <b>${side(asks, "nothing")}</b></div>
+        <div class="dock-note">${opponentName()} offers <b>${side(offers, "nothing")}</b> → <b>${side(asks, "nothing")}</b></div>
         <button class="col-cta green" data-trade-reply="ACCEPT_TRADE">Accept</button>
         <button class="col-cta neutral" data-trade-reply="REJECT_TRADE">Decline</button>`;
       for (const button of $$("[data-trade-reply]")) {
@@ -1399,8 +1403,8 @@
     const pct = !snap.turn.humanTurn && !snap.turn.over && snap.bot.thinking && snap.bot.progress != null
       ? ` · ${Math.round(snap.bot.progress * 100)}%` : "";
     text.textContent = snap.turn.over
-      ? (snap.turn.humanWon ? "You win" : "Clairo wins")
-      : snap.turn.humanTurn ? "Your turn" : snap.bot.thinking ? `Clairo is thinking${pct}` : "Clairo's turn";
+      ? (snap.turn.humanWon ? "You win" : `${opponentName()} wins`)
+      : snap.turn.humanTurn ? "Your turn" : snap.bot.thinking ? `${opponentName()} is thinking${pct}` : `${opponentName()}'s turn`;
   }
 
   function renderMatchPill() {
@@ -1653,7 +1657,7 @@
     for (const action of actions) if (!seen.has(action.value)) seen.set(action.value, action);
     state.picker = { kind: "monopoly" };
     $("#pickerTitle").textContent = "Monopoly";
-    $("#pickerHint").textContent = "Pick a resource to take all of Clairo's cards of that type.";
+    $("#pickerHint").textContent = `Pick a resource to take all of ${opponentName()}'s cards of that type.`;
     $("#pickerChoices").classList.add("cards-layout");
     $("#pickerChoices").innerHTML = `<div class="card-picker-5">${RESOURCES.map((resource) => {
       const action = seen.get(resource);
@@ -1975,7 +1979,7 @@
     const humanColor = l1.humanSeat === 0 ? "red" : "blue";
     const botColor = l1.humanSeat === 0 ? "blue" : "red";
     const nextSeatCopy = l1.humanSeat === 0
-      ? "Clairo goes first as Red."
+      ? `${opponentName(match.search)} goes first as Red.`
       : "You go first as Red.";
     const nextLegBtn = $("#nextLegBtn");
     const rematchBtn = $("#rematchBtn");
@@ -1983,7 +1987,7 @@
     $("#turnPillText").textContent = "Game 2 of 2 waiting";
     $("#promptPanel").innerHTML = `
       <div class="prompt-top">
-        <span class="prompt-kicker">Clairo · 1v1</span>
+        <span class="prompt-kicker">${opponentName(match.search)} · 1v1</span>
         <span class="prompt-sub">Paired match · Game 2 of 2</span>
       </div>
       <div class="prompt-title">Game 2 is waiting</div>`;
@@ -1991,7 +1995,7 @@
 
     $("#winnerScore").innerHTML = `
       <div class="score-box ${humanColor}"><span>You (Game 1 · ${PLAYER[humanColor].name})</span><b>${l1.humanVp}</b></div>
-      <div class="score-box ${botColor}"><span>Clairo (Game 1 · ${PLAYER[botColor].name})</span><b>${l1.botVp}</b></div>`;
+      <div class="score-box ${botColor}"><span>${opponentName(match.search)} (Game 1 · ${PLAYER[botColor].name})</span><b>${l1.botVp}</b></div>`;
     $("#winnerTitle").textContent = "Game 2 of 2 waiting";
     $("#winnerSub").textContent = `Your paired match is waiting on the same board with flipped seats — ${nextSeatCopy}`;
     nextLegBtn.textContent = "Play Game 2 (Flipped)";
@@ -2020,14 +2024,14 @@
 
     $("#winnerScore").innerHTML = `
       <div class="score-box ${human.color}"><span>You (${PLAYER[human.color].name})</span><b>${human.vp}</b></div>
-      <div class="score-box ${bot.color}"><span>Clairo (${PLAYER[bot.color].name})</span><b>${bot.vp}</b></div>`;
+      <div class="score-box ${bot.color}"><span>${escapeHtml(bot.name)} (${PLAYER[bot.color].name})</span><b>${bot.vp}</b></div>`;
 
     $("#winnerTitle").textContent = won
       ? "You win"
-      : (snap.turn.afkForfeited ? "Forfeited (AFK)" : (snap.turn.resigned ? "Game resigned" : "Clairo wins"));
+      : (snap.turn.afkForfeited ? "Forfeited (AFK)" : (snap.turn.resigned ? "Game resigned" : `${bot.name} wins`));
 
     if (match.canNextLeg) {
-      const nextSeatCopy = human.seat === 0 ? "Clairo goes first as Red." : "You go first as Red.";
+      const nextSeatCopy = human.seat === 0 ? `${bot.name} goes first as Red.` : "You go first as Red.";
       $("#winnerSub").textContent = `Next game uses the same board with flipped seats — ${nextSeatCopy}`;
       nextLegBtn.textContent = "Play Game 2 (Flipped)";
       nextLegBtn.classList.remove("hidden");

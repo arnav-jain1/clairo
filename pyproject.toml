@@ -3,16 +3,37 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "clairo"
+name = "clairo-immunity"
 version = "1.0.0"
-description = "Play 1v1 Catan locally against Clairo."
+description = "Play two-player Catan locally against Immunity or Clairo."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "GPL-3.0-or-later" }
 dependencies = [
+    "cppanatron==0.4.0",
     "numpy>=1.26",
     "torch>=2.4",
 ]
 
-[tool.setuptools.packages.find]
-include = ["catanbot*"]
+[project.scripts]
+immunity-play = "catanbot.web.server:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = [
+    "catanbot", "catanbot.immunity", "catanbot.web", "catanbot.weights",
+    "catanbot.training", "catanbot.some_benchmarks",
+]
+
+[tool.setuptools.package-dir]
+"catanbot.weights" = "weights"
+"catanbot.training" = "training"
+"catanbot.some_benchmarks" = "some_benchmarks"
+
+[tool.setuptools.package-data]
+"catanbot.web" = ["static/*"]
+"catanbot.weights" = ["*.pt"]
+"catanbot.training" = ["README.md", "record.json"]
+"catanbot.some_benchmarks" = ["*.jsonl"]

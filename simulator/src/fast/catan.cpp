@@ -1,6 +1,7 @@
 #include "cppanatron/fast/catan.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cstdio>
 #include <cstring>
 
@@ -82,8 +83,8 @@ Topology build_topology() {
     return t;
 }
 
-inline int pop(Nodes m) { return __builtin_popcountll(m); }
-inline int pop(Edges m) { return __builtin_popcountll(uint64_t(m)) + __builtin_popcountll(uint64_t(m >> 64)); }
+inline int pop(Nodes m) { return std::popcount(m); }
+inline int pop(Edges m) { return std::popcount(uint64_t(m)) + std::popcount(uint64_t(m >> 64)); }
 inline Nodes buildings(const Player& p) { return p.settlements | p.cities; }
 inline int hand_total(const Player& p) { return p.hand[0] + p.hand[1] + p.hand[2] + p.hand[3] + p.hand[4]; }
 inline int sum5(const uint8_t* v) { return v[0] + v[1] + v[2] + v[3] + v[4]; }
@@ -94,11 +95,11 @@ inline bool affordable(const uint8_t* hand, const uint8_t* cost) {
 }
 
 template <class F> inline void each_node(Nodes m, F f) {
-    for (; m; m &= m - 1) f(__builtin_ctzll(m));
+    for (; m; m &= m - 1) f(std::countr_zero(m));
 }
 template <class F> inline void each_edge(Edges m, F f) {
-    for (uint64_t lo = uint64_t(m); lo; lo &= lo - 1) f(__builtin_ctzll(lo));
-    for (uint64_t hi = uint64_t(m >> 64); hi; hi &= hi - 1) f(64 + __builtin_ctzll(hi));
+    for (uint64_t lo = uint64_t(m); lo; lo &= lo - 1) f(std::countr_zero(lo));
+    for (uint64_t hi = uint64_t(m >> 64); hi; hi &= hi - 1) f(64 + std::countr_zero(hi));
 }
 
 int walk(const Topology& t, int node, Edges roads, bool moved, Nodes blocked) {

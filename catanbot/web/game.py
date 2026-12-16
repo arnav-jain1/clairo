@@ -1,9 +1,7 @@
 """A browser-playable 1v1 Catan game against a catanbot checkpoint.
 
-The rules engine is ``cppanatron``; the opponent is :class:`catanbot.player.Bot`,
-so the checkpoint and its search specification are just arguments. This module
-owns the game, the bot thread and the JSON the web client draws. Nothing here
-talks to Colonist.io.
+The rules engine is ``cppanatron``. This module owns the game, the bot thread
+and the JSON the web client draws. Nothing here talks to Colonist.io.
 """
 from __future__ import annotations
 
@@ -242,6 +240,7 @@ class GameSession:
             raise ValueError("human_seat must be 0 or 1")
         self.id = game_id or uuid.uuid4().hex[:12]
         self.config = config
+        self.bot_name = "Immunity" if config.search == "immunity" else "Clairo"
         self.seed = config.seed
         self.human_seat = int(config.human_seat)
         self.bot_seat = 1 - self.human_seat
@@ -288,18 +287,22 @@ class GameSession:
             self.bot = existing_bot
             self.load_seconds = 0.0
         else:
-            if bot_factory is None:
-                from ..player import Bot
-                bot_factory = Bot
             started = time.time()
-            self.bot = bot_factory(
-                config.checkpoint,
-                search=config.search,
-                opening=config.opening,
-                device=config.device,
-                seed=config.seed,
-                opener=config.opener,
-            )
+            if bot_factory is None and config.search == "immunity":
+                from ..immunity import ImmunityPlayer
+                self.bot = ImmunityPlayer(device=config.device, seed=config.seed)
+            else:
+                if bot_factory is None:
+                    from ..player import Bot
+                    bot_factory = Bot
+                self.bot = bot_factory(
+                    config.checkpoint,
+                    search=config.search,
+                    opening=config.opening,
+                    device=config.device,
+                    seed=config.seed,
+                    opener=config.opener,
+                )
             self.load_seconds = round(time.time() - started, 2)
 
         if restore_actions is not None:
@@ -446,7 +449,7 @@ class GameSession:
             self.revision += 1
             self._event(
                 "game",
-                f"Auto-forfeited after {self.max_consecutive_timeouts} consecutive timeouts — Clairo wins",
+                f"Auto-forfeited after {self.max_consecutive_timeouts} consecutive timeouts — {self.bot_name} wins",
             )
             self._record_finish_unlocked()
             self._persist_unlocked()
@@ -611,7 +614,7 @@ class GameSession:
                 self.thinking = False
                 self._cancel_timer_unlocked()
                 self.revision += 1
-                self._event("game", "You resigned — Clairo wins")
+                self._event("game", f"You resigned — {self.bot_name} wins")
                 self._record_finish_unlocked()
                 self._persist_unlocked()
         return self.snapshot()
@@ -703,7 +706,7 @@ class GameSession:
         self._log_action(action, actor=actor, label=label, dice=dice,
                          before_res=before_res, after_res=after_res)
         if self.game.winning_color is not None:
-            winner = "You win!" if int(self.game.winning_player_index) == self.human_seat else "Clairo wins"
+            winner = "You win!" if int(self.game.winning_player_index) == self.human_seat else f"{self.bot_name} wins"
             self._event("game", winner)
             self._record_finish_unlocked()
         self._sync_timer_unlocked()
@@ -721,8 +724,8 @@ class GameSession:
     ) -> None:
         kind = action.action_type
         actor_seat = self.human_seat if actor == "human" else self.bot_seat
-        who = "You" if actor == "human" else "Clairo"
-        other = "Clairo" if actor == "human" else "you"
+        who = "You" if actor == "human" else self.bot_name
+        other = self.bot_name if actor == "human" else "you"
 
         if kind == AT.ROLL:
             self._event(actor, f"{who} rolled {dice}" if dice is not None else f"{who} rolled", dice=dice)
@@ -730,7 +733,7 @@ class GameSession:
                 gained = _diff_cards(before_res[seat], after_res[seat])
                 if gained:
                     ev_actor = "human" if seat == self.human_seat else "bot"
-                    ev_who = "You" if seat == self.human_seat else "Clairo"
+                    ev_who = "You" if seat == self.human_seat else self.bot_name
                     self._event(ev_actor, f"{ev_who} got", cards=gained)
             return
 
@@ -929,7 +932,7 @@ class GameSession:
             seat=seat,
             seatOrder="1st" if seat == 0 else "2nd",
             color=lower(game.colors[seat]),
-            name="You" if mine else "Clairo",
+            name="You" if mine else self.bot_name,
             isBot=not mine,
             vp=int(state.actual_victory_points if (mine or reveal_all) else state.victory_points),
             publicVp=int(state.victory_points),
@@ -965,26 +968,26 @@ class GameSession:
             elif self.resigned:
                 text = "You resigned"
             else:
-                text = "You win!" if human_won else "Clairo wins"
+                text = "You win!" if human_won else f"{self.bot_name} wins"
         elif game.is_discarding:
-            text = f"Discard {remaining} card{'s' if remaining != 1 else ''}" if human_turn else "Clairo is discarding"
+            text = f"Discard {remaining} card{'s' if remaining != 1 else ''}" if human_turn else f"{self.bot_name} is discarding"
         elif game.is_moving_robber:
-            text = "Move the robber" if human_turn else "Clairo is moving the robber"
+            text = "Move the robber" if human_turn else f"{self.bot_name} is moving the robber"
         elif game.current_prompt == AP.DECIDE_TRADE:
-            text = "Respond to the trade offer" if human_turn else "Clairo is considering a trade"
+            text = "Respond to the trade offer" if human_turn else f"{self.bot_name} is considering a trade"
         elif game.is_initial_build_phase:
             text = PHASE_TEXT.get(game.current_prompt, "Set up")
             if game.current_prompt == AP.BUILD_INITIAL_SETTLEMENT and human_turn:
                 placed = len(game.player(self.human_seat).settlements)
                 text = f"Place your {'second' if placed else 'first'} settlement"
             if not human_turn:
-                text = "Clairo is placing"
+                text = f"{self.bot_name} is placing"
         elif human_turn and game.playable_actions and any(a.action_type == AT.ROLL for a in game.playable_actions):
             text = "Roll the dice"
         elif human_turn:
             text = "Your turn"
         else:
-            text = "Clairo is thinking" if self.thinking else "Clairo's turn"
+            text = f"{self.bot_name} is thinking" if self.thinking else f"{self.bot_name}'s turn"
         timer = None
         if human_turn and self.timer_deadline is not None and self.timer_total is not None:
             timer = dict(

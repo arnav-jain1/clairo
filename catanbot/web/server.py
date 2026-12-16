@@ -1,4 +1,4 @@
-"""Local web app: play 1v1 matches against Clairo in your browser.
+"""Play 1v1 matches against Immunity or Clairo in your browser.
 
     python -m catanbot.web.server --open
     # opens http://127.0.0.1:8778/
@@ -18,36 +18,30 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from ..paths import DATA, ROOT
+from ..presets import V53_FAST_SEARCH, V53_SEARCH
 from .game import BotConfig, GameSession, format_opening, parse_opening, parse_seed
 from .store import SESSION_TTL_SECONDS, WebStore
 
 _REAL_GAME_SESSION = GameSession
-ROOT = Path(__file__).resolve().parents[2]
 STATIC = Path(__file__).resolve().parent / "static"
-DEFAULT_DB = ROOT / "data" / "clairo_history.sqlite3"
+DEFAULT_DB = DATA / "clairo_history.sqlite3"
 SESSION_COOKIE = "clairo_session"
 
 DEFAULT_CHECKPOINT = "weights/ema_12000.pt"
 
-V53_SEARCH = (
-    "pig,samples=64,reply_plans=8,finalists=6,reply_beam=12,depth=10,"
-    "reply_leaf_k=2,reply_leaf_gap=0.05,"
-    "ply2_plans=3,ply2_keep_all=1,ply2_depth=3,ply2_beam=4,ply2_topk=3,"
-    "ply2_gap=0.08,ply2_min_w=0.008,ply2_opp_k=2,ply2_opp_gap=0.05,ply2_opp_min_w=0.08,"
-    "guess=0,threads=4"
-)
-V53_FAST_SEARCH = (
-    "pig,samples=32,reply_plans=8,finalists=6,reply_beam=12,depth=10,"
-    "reply_leaf_k=2,reply_leaf_gap=0.05,"
-    "ply2_plans=3,ply2_keep_all=1,ply2_depth=3,ply2_beam=4,ply2_topk=3,"
-    "ply2_gap=0.08,ply2_min_w=0.008,ply2_opp_k=2,ply2_opp_gap=0.05,ply2_opp_min_w=0.08,"
-    "guess=0,threads=4"
-)
-
-DEFAULT_SEARCH = V53_SEARCH
+DEFAULT_SEARCH = "immunity"
 DEFAULT_OPENING = "30,10,10,6"
 
 PRESETS = [
+    dict(
+        id="immunity",
+        name="Immunity",
+        short="Immunity",
+        search=DEFAULT_SEARCH,
+        opening="",
+        note="Adaptive planning with joint opening search and late-game forecasts",
+    ),
     dict(
         id="v53",
         name="Clairo (Full Plan + Reply)",
@@ -133,8 +127,8 @@ def checkpoint_rows() -> list[dict]:
         if not base.exists():
             continue
         for path in base.rglob("*.pt"):
-            if path.name.startswith(("opener_", "ema_opener_")):
-                continue   # the opening net is paired automatically with the main checkpoint
+            if path.name.startswith(("opener_", "ema_opener_", "immunity_")):
+                continue   # Auxiliary weights are loaded by their player.
             try:
                 stat = path.stat()
             except OSError:
@@ -181,7 +175,7 @@ class AppState:
         self.lock = threading.Lock()
         self.sessions: dict[str, GameSession] = {}
         self.started = time.time()
-        self.store = WebStore(db_path or (ROOT / "runs" / "web_history.sqlite3"))
+        self.store = WebStore(db_path or DEFAULT_DB)
         self.bot_factory = bot_factory
         self.think_delay = think_delay
         self.default_device = default_device or detect_default_device()
@@ -308,6 +302,10 @@ class AppState:
             if prev.bot is not None:
                 bot = prev.bot
                 prev.bot = None  # hand off exclusively so no two live sessions share one Bot
+                # Immunity caches opening lines and seeded search trees per match.
+                # A new match shares only the frozen networks. Paired legs use next_leg.
+                if cfg.search == "immunity":
+                    return None
                 return bot
         return None
 
@@ -317,10 +315,15 @@ class AppState:
         search = str(body.get("search") or DEFAULT_SEARCH).strip()
         if not search:
             raise ValueError("search cannot be empty")
-        opening_raw = body.get("opening")
-        if opening_raw is None:
-            opening_raw = DEFAULT_OPENING
-        opening = parse_opening(opening_raw if body.get("openingEnabled", True) else None)
+        if search == "immunity":
+            if checkpoint != resolve_checkpoint(DEFAULT_CHECKPOINT) or opener != sibling_opener(checkpoint):
+                raise ValueError("Immunity requires its bundled weights")
+            opening = None  # The player manages its own opening search.
+        else:
+            opening_raw = body.get("opening")
+            if opening_raw is None:
+                opening_raw = DEFAULT_OPENING
+            opening = parse_opening(opening_raw if body.get("openingEnabled", True) else None)
         device = str(body.get("device") or self.default_device)
         if device not in ("cpu", "mps", "cuda", "cuda:0"):
             raise ValueError("device must be cpu, mps or cuda")
@@ -591,7 +594,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(dict(
                     defaultCheckpoint=DEFAULT_CHECKPOINT,
                     defaultSearch=DEFAULT_SEARCH,
-                    defaultOpening=DEFAULT_OPENING,
+                    defaultOpening=PRESETS[0]["opening"],
                     defaultPaired=True,
                     presets=PRESETS,
                     root=str(ROOT),
@@ -716,7 +719,7 @@ def main(argv=None) -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8778)
     parser.add_argument("--db", default=str(DEFAULT_DB), help="SQLite file for accounts and match history")
-    parser.add_argument("--device", default="auto", choices=("auto", "cpu", "mps", "cuda"), help="inference device for Clairo")
+    parser.add_argument("--device", default="auto", choices=("auto", "cpu", "mps", "cuda"), help="inference device for the bot")
     parser.add_argument("--admin-key", default=os.environ.get("CLAIRO_ADMIN_KEY", ""), help="secret key for private /scores dashboard")
     parser.add_argument("--open", action="store_true", help="open the page in the default browser")
     args = parser.parse_args(argv)
@@ -726,7 +729,7 @@ def main(argv=None) -> None:
     server = Server((args.host, args.port), app)
     url = f"http://{args.host}:{args.port}/"
     print(f"catanbot web at {url}", flush=True)
-    print(f"default checkpoint: {DEFAULT_CHECKPOINT}", flush=True)
+    print(f"default player: {PRESETS[0]['name']}", flush=True)
     print(f"default device: {default_device}", flush=True)
     print(f"history db: {args.db}", flush=True)
     if args.open:

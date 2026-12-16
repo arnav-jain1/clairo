@@ -3,6 +3,7 @@
 #include <cstring>
 #include <limits>
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <functional>
 #include <map>
@@ -28,10 +29,10 @@ constexpr std::array<int, 5> kDevTotals{14, 2, 2, 2, 5};  // cppanatron order
 constexpr std::array<int, 5> kToFastCard{0, 3, 4, 2, 1};
 
 int pips(int number) { return 6 - std::abs(7 - number); }
-int pop(Nodes m) { return __builtin_popcountll(m); }
+int pop(Nodes m) { return std::popcount(m); }
 int pop(Edges m) {
-    return __builtin_popcountll(static_cast<std::uint64_t>(m)) +
-           __builtin_popcountll(static_cast<std::uint64_t>(m >> 64));
+    return std::popcount(static_cast<std::uint64_t>(m)) +
+           std::popcount(static_cast<std::uint64_t>(m >> 64));
 }
 
 std::pair<int, int> port_nodes(const Tile& tile) {
@@ -858,7 +859,7 @@ struct Trails {
     }
     int run(Edges roads) {
         best = 0;
-        for (Nodes m = catan::road_endpoints(roads); m; m &= m - 1) walk(__builtin_ctzll(m), roads, 0);
+        for (Nodes m = catan::road_endpoints(roads); m; m &= m - 1) walk(std::countr_zero(m), roads, 0);
         return best;
     }
 };
@@ -949,7 +950,7 @@ void FastGame::encode_extras(int seat, float* tiles, float* nodes, float* edges,
         for (int step = 0; frontier; ++step) {
             Nodes next = 0;
             for (Nodes m = frontier; m; m &= m - 1) {
-                const int node = __builtin_ctzll(m);
+                const int node = std::countr_zero(m);
                 if (open >> node & 1) {
                     float* row = nodes + L.node_from_fast[static_cast<std::size_t>(node)] * NF;
                     row[N0 + k] = static_cast<float>(6 - std::min(step, 6)) / 6.0f;
@@ -972,7 +973,7 @@ void FastGame::encode_extras(int seat, float* tiles, float* nodes, float* edges,
             trails.want = s.road_len[seats[static_cast<std::size_t>(k)]];
             trails.run(p.roads);
             for (Nodes m = trails.on; m; m &= m - 1) {
-                const int node = __builtin_ctzll(m);
+                const int node = std::countr_zero(m);
                 float* row = nodes + L.node_from_fast[static_cast<std::size_t>(node)] * NF;
                 row[N0 + 4 + k] = 1.0f;
                 if ((open >> node & 1) && longest_trail(p.roads, walls | (Nodes(1) << node)) < trails.want) {
@@ -1135,7 +1136,7 @@ void FastGame::encode_extras3(int seat, float* nodes, const float* edges, float*
         for (int step = 0; step <= 5 && frontier; ++step) {
             Nodes next = 0;
             for (Nodes m = frontier; m; m &= m - 1) {
-                const int node = __builtin_ctzll(m);
+                const int node = std::countr_zero(m);
                 reach[k][node] = static_cast<std::uint8_t>(step);
                 for (int j = 0; j < t.node_edge_count[node]; ++j) {
                     const int e = t.node_edges[node][j];
@@ -1242,7 +1243,7 @@ void FastGame::encode_extras3(int seat, float* nodes, const float* edges, float*
         int secure = 0, secure_sum = 0, secure_best = 0, level = 0, level_best = 0, far[2] = {0, 0}, far_best[2] = {0, 0};
         int nearest[6] = {9, 9, 9, 9, 9, 9};
         for (Nodes m = open; m; m &= m - 1) {
-            const int node = __builtin_ctzll(m), pays = board_.node_pips[node], away = mine[node];
+            const int node = std::countr_zero(m), pays = board_.node_pips[node], away = mine[node];
             if (away > 5) continue;
             if (away == 3 || away == 4) {
                 ++far[away - 3];
@@ -1326,7 +1327,7 @@ void FastGame::encode_extras3(int seat, float* nodes, const float* edges, float*
     for (int r = 0; r < 5; ++r) global[G0 + r] = supply[r] * 2.0f;
     int richest[4] = {0, 0, 0, 0};
     for (Nodes m = open; m; m &= m - 1) {
-        int pays = board_.node_pips[__builtin_ctzll(m)];
+        int pays = board_.node_pips[std::countr_zero(m)];
         for (int& kept : richest) {
             if (pays > kept) std::swap(pays, kept);
         }
@@ -1445,7 +1446,7 @@ void FastGame::encode_extras4(int seat, float* tiles, float* nodes, float* playe
         for (int step = 0; step <= 5 && frontier; ++step) {
             Nodes next = 0;
             for (Nodes m = frontier; m; m &= m - 1) {
-                const int node = __builtin_ctzll(m);
+                const int node = std::countr_zero(m);
                 reach[k][node] = static_cast<std::uint8_t>(step);
                 for (int j = 0; j < t.node_edge_count[node]; ++j) {
                     const int e = t.node_edges[node][j];
@@ -1501,7 +1502,7 @@ void FastGame::encode_extras4(int seat, float* tiles, float* nodes, float* playe
         // Vertex rows: how soon each player can pay for roads + settlement under Balanced Dice
         if (settlements < 5) {
             for (Nodes m = open; m; m &= m - 1) {
-                const int node = __builtin_ctzll(m), away = reach[k][node];
+                const int node = std::countr_zero(m), away = reach[k][node];
                 if (away > 5 || roads + away > 15) continue;
                 int cost[5];
                 for (int r = 0; r < 5; ++r) cost[r] = away * kCosts[0][r] + kCosts[1][r];

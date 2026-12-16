@@ -30,9 +30,14 @@ add_library(cppanatron
     src/fast_tree.cpp
     src/fast_macro_tree.cpp
 )
-# The fast engine uses unsigned __int128 bitboards (a GCC/Clang extension).
-set_source_files_properties(src/fast/catan.cpp PROPERTIES COMPILE_OPTIONS "-w;-ffp-contract=off")
-set_source_files_properties(src/fast_game.cpp src/fast_search.cpp src/fast_opening.cpp src/fast_deep.cpp src/fast_tree.cpp src/fast_macro_tree.cpp PROPERTIES COMPILE_OPTIONS "-Wno-pedantic")
+if(MSVC)
+    target_compile_options(cppanatron PUBLIC /bigobj /utf-8 /fp:precise)
+    target_compile_definitions(cppanatron PUBLIC _ENABLE_EXTENDED_ALIGNED_STORAGE)
+else()
+    # The fast engine uses unsigned __int128 bitboards (a GCC/Clang extension).
+    set_source_files_properties(src/fast/catan.cpp PROPERTIES COMPILE_OPTIONS "-w;-ffp-contract=off")
+    set_source_files_properties(src/fast_game.cpp src/fast_search.cpp src/fast_opening.cpp src/fast_deep.cpp src/fast_tree.cpp src/fast_macro_tree.cpp PROPERTIES COMPILE_OPTIONS "-Wno-pedantic")
+endif()
 find_package(Threads REQUIRED)
 target_link_libraries(cppanatron PUBLIC Threads::Threads)
 add_library(cppanatron::cppanatron ALIAS cppanatron)
@@ -84,7 +89,9 @@ if(CPPANATRON_BUILD_PYTHON)
         src/python/graph.cpp
         src/python/fast.cpp
     )
-    set_source_files_properties(src/python/fast.cpp PROPERTIES COMPILE_OPTIONS "-Wno-pedantic")
+    if(NOT MSVC)
+        set_source_files_properties(src/python/fast.cpp PROPERTIES COMPILE_OPTIONS "-Wno-pedantic")
+    endif()
     target_link_libraries(_core PRIVATE cppanatron::cppanatron)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(_core PRIVATE -Wall -Wextra ${CPPANATRON_WERROR_FLAG})

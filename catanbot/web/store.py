@@ -21,6 +21,7 @@ DEFAULT_CHECKPOINT_STEM = "ema_12000"
 
 # Active playable versions shown in order even before games are recorded on them.
 DEFAULT_VERSIONS: tuple[tuple[str, str, str], ...] = (
+    ("immunity", "Immunity", "Immunity"),
     ("v53", "Clairo (Full Plan + Reply)", "Clairo Full"),
     ("v53_fast", "Clairo Fast (Plan + Reply)", "Clairo Fast"),
     ("bare", "Clairo Instant (No Search)", "Clairo Instant"),
@@ -42,6 +43,8 @@ def classify_bot_version(
             k, v = p.split("=", 1)
             kv[k.strip().lower()] = v.strip()
 
+    if raw == "immunity":
+        return "immunity", "Immunity", "Immunity"
     if head in ("none", "bare", "off", "instant"):
         vid, name, short = "bare", "Clairo Instant (No Search)", "Clairo Instant"
     elif head == "v53" or (head == "pig" and kv.get("ply2_keep_all") == "1" and int(kv.get("samples") or 64) >= 64):
@@ -683,6 +686,7 @@ class WebStore:
                     "botVp": int(r["bot_vp"]),
                     "turns": int(r["turns"]),
                     "checkpointName": Path(str(r["checkpoint"])).name,
+                    "versionShort": classify_bot_version(r["search"], r["opening"], r["checkpoint"])[2],
                     "finishedAt": float(r["finished_at"]),
                 }
                 for r in recent_game_rows
@@ -690,7 +694,7 @@ class WebStore:
         }
 
     def leaderboard(self, *, version: str | None = None, recent_limit: int = 50) -> dict[str, Any]:
-        """Aggregate Clairo vs all players (signed-in accounts + guests), keeping a separate
+        """Aggregate bots vs all players (signed-in accounts + guests), keeping a separate
         leaderboard per bot version while excluding early resigns from rankings."""
         with self._lock:
             rows = self._conn.execute(

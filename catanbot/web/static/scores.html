@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Clairo — Scores</title>
+  <title>Immunity — Scores</title>
   <link rel="icon" href="/favicon.ico" />
   <style>
     :root {
@@ -145,7 +145,7 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Clairo — Player Scores</h1>
+      <h1>Immunity — Player Scores</h1>
       <div class="nav">
         <button class="btn" id="refreshBtn" type="button">Refresh</button>
         <a class="btn" href="/">Back to Game</a>
@@ -157,8 +157,8 @@
 
     <div class="cards" id="summaryCards">
       <div class="card"><div class="label">Counted Games</div><div class="val" id="mGames">—</div></div>
-      <div class="card"><div class="label">Clairo Record</div><div class="val" id="mRecord">—</div></div>
-      <div class="card"><div class="label">Clairo Win %</div><div class="val" id="mWinPct">—</div></div>
+      <div class="card"><div class="label">Bot Record</div><div class="val" id="mRecord">—</div></div>
+      <div class="card"><div class="label">Bot Win %</div><div class="val" id="mWinPct">—</div></div>
       <div class="card"><div class="label">Signed-Up Players</div><div class="val" id="mUsers">—</div></div>
       <div class="card"><div class="label">Early Resigns</div><div class="val muted" id="mEarly">—</div></div>
     </div>
@@ -171,8 +171,8 @@
             <tr>
               <th>Version</th>
               <th class="num">Counted Games</th>
-              <th class="num">Clairo W–L</th>
-              <th class="num">Clairo Win %</th>
+              <th class="num">Bot W–L</th>
+              <th class="num">Bot Win %</th>
               <th class="num">Early Resigns</th>
             </tr>
           </thead>
@@ -181,7 +181,7 @@
       </div>
     </section>
 
-    <h2 id="playersHeading">Players vs Clairo</h2>
+    <h2 id="playersHeading">Players</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -190,7 +190,7 @@
             <th class="num">Games</th>
             <th class="num">W–L (Player)</th>
             <th class="num">Player Win %</th>
-            <th class="num">Avg VP (Player–Clairo)</th>
+            <th class="num">Avg VP (Player–Bot)</th>
             <th class="num">Early Resigns</th>
             <th class="num">Last Played</th>
           </tr>
@@ -306,7 +306,7 @@
         bannerEl.innerHTML = `Dedicated leaderboard for <strong>${esc(board.name || activeVersion)}</strong>.`;
       }
       document.getElementById("playersHeading").textContent =
-        showVerCol ? "Players vs Clairo (All Versions)" : `Players vs Clairo — ${board.short || board.name || activeVersion}`;
+        showVerCol ? "Players vs All Bots" : `Players vs ${board.short || board.name || activeVersion}`;
 
       document.getElementById("mGames").textContent = o.games ?? 0;
       document.getElementById("mRecord").textContent = `${o.botWins ?? 0}–${o.humanWins ?? 0}`;
@@ -369,7 +369,7 @@
             <td class="muted">${fmtTime(g.finishedAt)}</td>
             <td><strong>${esc(g.username)}</strong></td>
             ${showVerCol ? `<td><span class="pill ver">${esc(g.versionShort || g.versionId || '—')}</span></td>` : ''}
-            <td><span class="pill ${g.humanWon ? 'human' : 'clairo'}">${g.humanWon ? 'Player won' : (g.resigned ? 'Clairo won (resign)' : 'Clairo won')}</span></td>
+            <td><span class="pill ${g.humanWon ? 'human' : 'clairo'}">${g.humanWon ? 'Player won' : (g.resigned ? 'Bot won (resign)' : 'Bot won')}</span></td>
             <td class="num">${g.humanVp}–${g.botVp}</td>
             <td class="num muted">${g.humanSeat === 0 ? '1st' : '2nd'}</td>
             <td class="num muted">${g.turns}</td>
